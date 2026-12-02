@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 /**
  * Неориентированный взвешенный граф метрополитена.
- * Граф хранится в виде матрицы смежности, вес ребра — время в пути в секундах.
+ * Граф хранится в виде матрицы смежности, вес ребра - время в пути в секундах.
  */
 public class MetroGraph {
 
@@ -26,7 +26,6 @@ public class MetroGraph {
 
     /**
      * Добавляет станцию в граф и расширяет матрицу смежности.
-     *
      * @param name название станции
      * @param line название линии
      * @return созданная станция
@@ -44,7 +43,6 @@ public class MetroGraph {
 
     /**
      * Соединяет две станции перегоном (в обе стороны).
-     *
      * @param a  первая станция
      * @param b  вторая станция
      * @param seconds время в пути в секундах (больше нуля)
@@ -67,7 +65,6 @@ public class MetroGraph {
 
     /**
      * Возвращает время перегона между станциями.
-     *
      * @param a первая станция
      * @param b вторая станция
      * @return время в секундах или {@link #NO_EDGE}, если прямого перегона нет
@@ -81,10 +78,8 @@ public class MetroGraph {
 
     /**
      * Проверяет, есть ли прямой перегон между станциями.
-     *
      * @param a первая станция
      * @param b вторая станция
-     * @return {@code true}, если станции соединены напрямую
      */
     public boolean hasEdge(Station a, Station b) {
         return getWeight(a, b) != NO_EDGE;
@@ -92,7 +87,6 @@ public class MetroGraph {
 
     /**
      * Ищет станцию по названию без учёта регистра.
-     *
      * @param name название станции
      * @return найденная станция или пустой {@link Optional}
      */
@@ -104,45 +98,48 @@ public class MetroGraph {
 
     /**
      * Возвращает все станции указанной линии.
-     *
      * @param line название линии
-     * @return список станций линии (может быть пустым)
      */
     public List<Station> getStationsByLine(String line) {
         return stations.stream()
                 .filter(s -> s.line().equalsIgnoreCase(line))
                 .collect(Collectors.toList());
     }
-
     /**
      * Возвращает количество станций в графе.
-     *
-     * @return число станций
      */
     public int size() {
         return stations.size();
     }
 
     /**
-     * Возвращает список всех станций, доступный только для чтения.
+     * Возвращает количество рёбер (перегонов и пересадок) в графе.
+     * Каждое ребро считается один раз, хотя в матрице оно записано дважды.
      *
-     * @return неизменяемый список станций
+     * @return число рёбер
+     */
+    public long edgeCount() {
+        long filledCells = Arrays.stream(matrix)
+                .flatMapToInt(Arrays::stream)
+                .filter(w -> w != NO_EDGE)
+                .count();
+        return filledCells / 2;
+    }
+
+    /**
+     * Возвращает список всех станций, доступный только для чтения.
      */
     public List<Station> getStations() {
         return Collections.unmodifiableList(stations);
     }
-
     /**
      * Возвращает копию матрицы смежности.
-     *
-     * @return копия матрицы, изменение которой не влияет на граф
      */
     public int[][] getMatrix() {
         return Arrays.stream(matrix)
                 .map(int[]::clone)
                 .toArray(int[][]::new);
     }
-
     /**
      * Формирует текстовое представление матрицы смежности.
      *
@@ -153,13 +150,11 @@ public class MetroGraph {
                 .map(this::rowToString)
                 .collect(Collectors.joining(System.lineSeparator()));
     }
-
     private String rowToString(int[] row) {
         return Arrays.stream(row)
                 .mapToObj(w -> String.format("%5d", w))
                 .collect(Collectors.joining());
     }
-
     private void growMatrix() {
         int n = stations.size();
         int[][] bigger = new int[n][n];
@@ -168,13 +163,11 @@ public class MetroGraph {
         }
         matrix = bigger;
     }
-
     private void requireNotBlank(String value, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " не должно быть пустым");
         }
     }
-
     private void requireOwnStation(Station station) {
         boolean belongs = station != null
                 && station.id() >= 0
