@@ -3,8 +3,13 @@ package metro;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 /**
- * Точка входа приложения. На первом этапе выводит демонстрационную матрицу смежности.
+ * Точка входа приложения. На втором этапе загружает метро из csv
+ * и выводит статистику
  */
 public final class Main {
 
@@ -14,34 +19,30 @@ public final class Main {
     }
 
     /**
-     * Запускает приложение.
-     *
-     * @param args аргументы командной строки (не используются)
+     * Запускает приложение
+     * @param args аргументы командной строки
      */
     public static void main(String[] args) {
         log.info("Приложение запущено");
         try {
-            MetroGraph graph = buildDemoGraph();
-            printGraph(graph);
-        } catch (IllegalArgumentException e) {
-            log.error("Не удалось построить граф метро", e);
+            MetroGraph graph = new MetroLoader().loadDefault();
+            printSummary(graph);
+        } catch (MetroDataException e) {
+            log.error("Не удалось загрузить данные метро", e);
         }
         log.info("Приложение завершено");
     }
-
-    private static MetroGraph buildDemoGraph() {
-        MetroGraph graph = new MetroGraph();
-        Station a = graph.addStation("Девяткино", "Красная");
-        Station b = graph.addStation("Гражданский проспект", "Красная");
-        Station c = graph.addStation("Академическая", "Красная");
-        graph.addEdge(a, b, 120);
-        graph.addEdge(b, c, 100);
-        return graph;
+    /** Печатает общую статистику */
+    private static void printSummary(MetroGraph graph) {
+        System.out.println("Станций: " + graph.size());
+        System.out.println("Перегонов и пересадок: " + graph.edgeCount());
+        countByLine(graph).forEach(
+                (line, count) -> System.out.println("  " + line + ": " + count));
     }
-
-    private static void printGraph(MetroGraph graph) {
-        System.out.println("Станции: " + graph.getStations());
-        System.out.println("Матрица смежности (сек):");
-        System.out.println(graph.matrixToString());
+    /** Считает станции на каждой линии, сохраняя порядок линий */
+    private static Map<String, Long> countByLine(MetroGraph graph) {
+        return graph.getStations().stream()
+                .collect(Collectors.groupingBy(
+                        Station::line, LinkedHashMap::new, Collectors.counting()));
     }
 }
