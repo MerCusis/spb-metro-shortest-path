@@ -16,7 +16,9 @@ import java.util.stream.Collectors;
  */
 public class MetroGraph {
 
-    /** Значение в матрице, означающее отсутствие прямого перегона. */
+    /**
+     * Значение в матрице, означающее отсутствие прямого перегона.
+     */
     public static final int NO_EDGE = 0;
 
     private static final Logger log = LogManager.getLogger(MetroGraph.class);
@@ -26,6 +28,7 @@ public class MetroGraph {
 
     /**
      * Добавляет станцию в граф и расширяет матрицу смежности.
+     *
      * @param name название станции
      * @param line название линии
      * @return созданная станция
@@ -43,8 +46,9 @@ public class MetroGraph {
 
     /**
      * Соединяет две станции перегоном (в обе стороны).
-     * @param a  первая станция
-     * @param b  вторая станция
+     *
+     * @param a       первая станция
+     * @param b       вторая станция
      * @param seconds время в пути в секундах (больше нуля)
      * @throws IllegalArgumentException если станции не принадлежат графу, совпадают
      *                                  или время не положительное
@@ -65,6 +69,7 @@ public class MetroGraph {
 
     /**
      * Возвращает время перегона между станциями.
+     *
      * @param a первая станция
      * @param b вторая станция
      * @return время в секундах или {@link #NO_EDGE}, если прямого перегона нет
@@ -78,6 +83,7 @@ public class MetroGraph {
 
     /**
      * Проверяет, есть ли прямой перегон между станциями.
+     *
      * @param a первая станция
      * @param b вторая станция
      */
@@ -87,6 +93,7 @@ public class MetroGraph {
 
     /**
      * Ищет станцию по названию без учёта регистра.
+     *
      * @param name название станции
      * @return найденная станция или пустой {@link Optional}
      */
@@ -98,6 +105,7 @@ public class MetroGraph {
 
     /**
      * Возвращает все станции указанной линии.
+     *
      * @param line название линии
      */
     public List<Station> getStationsByLine(String line) {
@@ -105,6 +113,7 @@ public class MetroGraph {
                 .filter(s -> s.line().equalsIgnoreCase(line))
                 .collect(Collectors.toList());
     }
+
     /**
      * Возвращает количество станций в графе.
      */
@@ -132,6 +141,7 @@ public class MetroGraph {
     public List<Station> getStations() {
         return Collections.unmodifiableList(stations);
     }
+
     /**
      * Возвращает копию матрицы смежности.
      */
@@ -140,6 +150,7 @@ public class MetroGraph {
                 .map(int[]::clone)
                 .toArray(int[][]::new);
     }
+
     /**
      * Формирует текстовое представление матрицы смежности.
      *
@@ -150,11 +161,13 @@ public class MetroGraph {
                 .map(this::rowToString)
                 .collect(Collectors.joining(System.lineSeparator()));
     }
+
     private String rowToString(int[] row) {
         return Arrays.stream(row)
                 .mapToObj(w -> String.format("%5d", w))
                 .collect(Collectors.joining());
     }
+
     private void growMatrix() {
         int n = stations.size();
         int[][] bigger = new int[n][n];
@@ -163,18 +176,30 @@ public class MetroGraph {
         }
         matrix = bigger;
     }
+
     private void requireNotBlank(String value, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " не должно быть пустым");
         }
     }
-    private void requireOwnStation(Station station) {
-        boolean belongs = station != null
+
+    /**
+     * Проверяет, что станция принадлежит этому графу.
+     *
+     * @param station проверяемая станция (может быть {@code null})
+     * @return {@code true}, если станция есть в графе
+     */
+    public boolean contains(Station station) {
+        return station != null
                 && station.id() >= 0
                 && station.id() < stations.size()
                 && stations.get(station.id()).equals(station);
-        if (!belongs) {
+    }
+
+    private void requireOwnStation(Station station) {
+        if (!contains(station)) {
             throw new IllegalArgumentException("Станция не принадлежит графу: " + station);
         }
     }
 }
+
