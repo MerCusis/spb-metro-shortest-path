@@ -1,29 +1,42 @@
 package metro;
 
+import javafx.application.Application;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+
 /**
- * Точка входа приложения. Загружает метро из csv, выводит статистику
- * и демонстрационный маршрут
- *
+ * Точка входа приложения
+ * с параметром {@code --console} выводит статистику и маршрут в консоль
  */
 public final class Main {
 
     private static final Logger log = LogManager.getLogger(Main.class);
+    private static final String CONSOLE_FLAG = "--console";
     private static final String DEMO_FROM = "Девяткино";
     private static final String DEMO_TO = "Купчино";
     private Main() {
     }
 
     /**
-     * Запускает приложение.
-     * @param args аргументы командной строки (не используются)
+     * Запускает приложение
+     * @param args аргументы командной строки; {@code --console} включает консольный режим
      */
     public static void main(String[] args) {
         log.info("Приложение запущено");
+        if (Arrays.asList(args).contains(CONSOLE_FLAG)) {
+            runConsole();
+        } else {
+            Application.launch(MetroApp.class, args);
+        }
+        log.info("Приложение завершено");
+    }
+    /** Консольный режим: статистика графа и маршрут */
+    private static void runConsole() {
         try {
             MetroGraph graph = new MetroLoader().loadDefault();
             printSummary(graph);
@@ -31,9 +44,9 @@ public final class Main {
         } catch (MetroDataException e) {
             log.error("Ошибка работы приложения", e);
         }
-        log.info("Приложение завершено");
     }
-    /** Печатает общую статистику */
+
+    /** Печатает общую статистику графа */
     private static void printSummary(MetroGraph graph) {
         System.out.println("Станций: " + graph.size());
         System.out.println("Перегонов и пересадок: " + graph.edgeCount());
@@ -46,15 +59,15 @@ public final class Main {
                 .collect(Collectors.groupingBy(
                         Station::line, LinkedHashMap::new, Collectors.counting()));
     }
-    /** Находит и печатает маршрут между станциями с указанными названиями */
+    /** Находит маршрут между станциями */
     private static void printRoute(MetroGraph graph, String fromName, String toName) {
         Station from = findStation(graph, fromName);
         Station to = findStation(graph, toName);
-        Route route = new DijkstraPathFinder().findShortestPath(graph, from, to);
+        Route route = new RouteSearchService(graph).search(from, to);
         System.out.println("Маршрут: " + fromName + " -> " + toName);
         System.out.println(route.describe());
     }
-    /** Ищет станцию по названию или сообщает об ошибке в данных */
+    /** Ищет станцию по названию */
     private static Station findStation(MetroGraph graph, String name) {
         return graph.findByName(name).orElseThrow(
                 () -> new MetroDataException("Станция не найдена: " + name));
