@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 /**
  * Точка входа приложения. Загружает метро из csv, выводит статистику
  * и демонстрационный маршрут
+ *
  */
 public final class Main {
 
