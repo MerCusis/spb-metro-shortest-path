@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'application'
     id 'org.openjfx.javafxplugin' version '0.1.0'
+    id 'com.gradleup.shadow' version '8.3.5'
 }
 
 group = 'metro'
@@ -46,4 +47,12 @@ tasks.withType(Javadoc).configureEach {
 test {
     useJUnitPlatform()
     jvmArgs '-Dfile.encoding=UTF-8'
+}
+
+shadowJar {
+    archiveClassifier = 'all'
+    mergeServiceFiles()
+    manifest {
+        attributes 'Main-Class': 'metro.Launcher'
+    }
 }
