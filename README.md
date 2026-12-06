@@ -30,12 +30,13 @@ src/test/java/metro/      unit-тесты
 logs/                     лог-файлы (создаются при запуске)
 ```
 
-## Запуск
+## Сборка и запуск jar
 
 ```
-./gradlew run
+./gradlew shadowJar
+java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar
+java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar --console "Девяткино" "Купчино"
 ```
-
 ## Тесты
 
 ```
@@ -47,18 +48,6 @@ logs/                     лог-файлы (создаются при запу�
 ```
 ./gradlew javadoc
 ```
-## Запуск
-
-Графический интерфейс:
-```
-./gradlew run
-```
-
-Консольный режим:
-```
-./gradlew run --args="--console"
-```
-
 ## Формат данных
 
 Данные метро лежат в `src/main/resources/data/`:
@@ -69,7 +58,7 @@ logs/                     лог-файлы (создаются при запу�
 //Время в пути приблизительное
 
 ## Статус
-графический интерфейс на JavaFX
+исполняемый jar, консольный режим с аргументами
 
 ## Автор
 
