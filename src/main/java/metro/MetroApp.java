@@ -35,6 +35,9 @@ public class MetroApp extends Application {
         } catch (MetroDataException e) {
             log.error("Не удалось загрузить данные метро", e);
             showFatalError(e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Непредвиденная ошибка при запуске", e);
+            showFatalError("Непредвиденная ошибка: " + e.getMessage());
         }
     }
 
