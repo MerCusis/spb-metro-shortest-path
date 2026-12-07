@@ -48,14 +48,20 @@ final class StationPicker extends VBox {
         lineBox.setValue(station == null ? null : station.line());
         stationBox.setValue(station);
     }
-    /** Заполняет список линий и подписывается на выбор линии. */
+
+    /**
+     * Заполняет список линий и подписывается на выбор линии.
+     */
     private void configureLineBox() {
         lineBox.setItems(FXCollections.observableArrayList(lineNames()));
         lineBox.setPromptText("Линия");
         lineBox.setPrefWidth(WIDTH);
         lineBox.setOnAction(event -> showStationsOfSelectedLine());
     }
-    /** Настраивает список станций: пока линия не выбрана, он неактивен. */
+
+    /**
+     * Настраивает список станций: пока линия не выбрана, он неактивен.
+     */
     private void configureStationBox() {
         stationBox.setPromptText("Станция");
         stationBox.setPrefWidth(WIDTH);

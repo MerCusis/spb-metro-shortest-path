@@ -50,7 +50,10 @@ public record Route(List<Station> stations, int totalSeconds) {
                 + "Время: " + totalSeconds / 60 + " мин " + totalSeconds % 60 + " с, "
                 + "пересадок: " + transferCount();
     }
-    /** Проверяет, что станция с этим индексом находится на другой линии, чем предыдущая. */
+
+    /**
+     * Проверяет, что станция с этим индексом находится на другой линии, чем предыдущая.
+     */
     private boolean isLineChange(int index) {
         return !stations.get(index).line().equals(stations.get(index - 1).line());
     }
