@@ -2,7 +2,6 @@ plugins {
     id 'java'
     id 'application'
     id 'org.openjfx.javafxplugin' version '0.1.0'
-    id 'com.gradleup.shadow' version '8.3.5'
 }
 
 group = 'metro'
@@ -49,10 +48,17 @@ test {
     jvmArgs '-Dfile.encoding=UTF-8'
 }
 
-shadowJar {
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    description = 'Собирает исполняемый jar со всеми зависимостями'
     archiveClassifier = 'all'
-    mergeServiceFiles()
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes 'Main-Class': 'metro.Launcher'
     }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
 }
