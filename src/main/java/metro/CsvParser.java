@@ -17,8 +17,10 @@ import java.util.stream.IntStream;
 final class CsvParser {
     private static final String SEPARATOR = ";";
     private static final String COMMENT_PREFIX = "#";
+
     private CsvParser() {
     }
+
     /**
      * Читает csv и возвращает строкии данных в виде массивов значений.
      *
@@ -35,7 +37,10 @@ final class CsvParser {
                 .mapToObj(i -> splitLine(lines.get(i), expectedColumns, source, i + 1))
                 .collect(Collectors.toList());
     }
-    /** Читает все строки файла */
+
+    /**
+     * Читает все строки файла
+     */
     private static List<String> readLines(Reader reader, String source) {
         try (BufferedReader buffered = new BufferedReader(reader)) {
             return buffered.lines().collect(Collectors.toList());
@@ -43,12 +48,18 @@ final class CsvParser {
             throw new MetroDataException("Не удалось прочитать файл " + source, e);
         }
     }
-    /** Проверяет, что строка содержит данные, а не пустая и не комментарий*/
+
+    /**
+     * Проверяет, что строка содержит данные, а не пустая и не комментарий
+     */
     private static boolean isDataLine(String line) {
         String trimmed = line.trim();
         return !trimmed.isEmpty() && !trimmed.startsWith(COMMENT_PREFIX);
     }
-    /** Разбивает строку на значения и проверяет их количество*/
+
+    /**
+     * Разбивает строку на значения и проверяет их количество
+     */
     private static String[] splitLine(String line, int expectedColumns, String source, int lineNumber) {
         String[] values = Arrays.stream(line.split(SEPARATOR, -1))
                 .map(String::trim)

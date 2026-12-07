@@ -12,6 +12,7 @@ public final class RouteSearchService {
 
     /**
      * Создаёт сервис для указанного графа метро
+     *
      * @param graph граф метро (не {@code null})
      * @throws IllegalArgumentException если граф не задан
      */
@@ -21,15 +22,19 @@ public final class RouteSearchService {
         }
         this.graph = graph;
     }
+
     /**
      * Возвращает все станции для выбора
+     *
      * @return неизменяемый список станций
      */
     public List<Station> stations() {
         return graph.getStations();
     }
+
     /**
      * Ищет кратчайший маршрут между выбранными станциями.
+     *
      * @param from станция отправления
      * @param to   станция назначения
      * @return найденный маршрут

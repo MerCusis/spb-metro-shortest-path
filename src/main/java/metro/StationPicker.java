@@ -22,6 +22,7 @@ final class StationPicker extends VBox {
 
     /**
      * Создаёт компонент выбора станции
+     *
      * @param stations все станции метро
      * @param title    подпись над списками, например «Откуда»
      */
@@ -33,35 +34,47 @@ final class StationPicker extends VBox {
         getChildren().addAll(new Label(title), lineBox, stationBox);
     }
 
-    /** Возвращает выбранную станцию. @return станция или {@code null}, если выбор не сделан
+    /**
+     * Возвращает выбранную станцию. @return станция или {@code null}, если выбор не сделан
      */
     Station getSelected() {
         return stationBox.getValue();
     }
-    /**Выбирает станцию (и её линию) или сбрасывает выбор*/
+
+    /**
+     * Выбирает станцию (и её линию) или сбрасывает выбор
+     */
     void select(Station station) {
         lineBox.setValue(station == null ? null : station.line());
         stationBox.setValue(station);
     }
+
     private void configureLineBox() {
         lineBox.setItems(FXCollections.observableArrayList(lineNames()));
         lineBox.setPromptText("Линия");
         lineBox.setPrefWidth(WIDTH);
         lineBox.setOnAction(event -> showStationsOfSelectedLine());
     }
+
     private void configureStationBox() {
         stationBox.setPromptText("Станция");
         stationBox.setPrefWidth(WIDTH);
         stationBox.setDisable(true);
     }
-    /** Названия линий в порядке их появления в данных. */
+
+    /**
+     * Названия линий в порядке их появления в данных.
+     */
     private List<String> lineNames() {
         return allStations.stream()
                 .map(Station::line)
                 .distinct()
                 .collect(Collectors.toList());
     }
-    /** Показывает в списке станций только станции выбранной линии. */
+
+    /**
+     * Показывает в списке станций только станции выбранной линии.
+     */
     private void showStationsOfSelectedLine() {
         String line = lineBox.getValue();
         List<Station> onLine = allStations.stream()

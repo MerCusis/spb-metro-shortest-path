@@ -2,12 +2,10 @@ package metro;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+
+import java.util.*;
 import java.util.stream.IntStream;
+
 /**
  * Поиск кратчайшего по времени пути в графе метро алгоритмом Дейкстры.
  * Алгоритм работает непосредственно с матрицей смежности, сложность O(n²).
@@ -20,12 +18,9 @@ public final class DijkstraPathFinder {
     private static final int INFINITY = Integer.MAX_VALUE;
     private static final int NONE = -1;
 
-    /** Результат работы алгоритма: расстояния до всех станций и предыдущие станции пути. */
-    private record ShortestPaths(int[] distance, int[] previous) {
-    }
-
     /**
      * Находит кратчайший по времени маршрут между двумя станциями
+     *
      * @param graph граф метро
      * @param from  станция отправления
      * @param to    станция назначения
@@ -48,13 +43,19 @@ public final class DijkstraPathFinder {
                 from.name(), to.name(), total, route.stations().size());
         return route;
     }
-    /** Проверяет, что станция принадлежит графу. */
+
+    /**
+     * Проверяет, что станция принадлежит графу.
+     */
     private void requireInGraph(MetroGraph graph, Station station, String role) {
         if (!graph.contains(station)) {
             throw new IllegalArgumentException(role + " не принадлежит графу: " + station);
         }
     }
-    /** Основной цикл алгоритма: считает кратчайшие расстояния от начальной станции до всех. */
+
+    /**
+     * Основной цикл алгоритма: считает кратчайшие расстояния от начальной станции до всех.
+     */
     private ShortestPaths computePaths(int[][] matrix, int source) {
         int n = matrix.length;
         int[] distance = new int[n];
@@ -74,7 +75,10 @@ public final class DijkstraPathFinder {
         }
         return new ShortestPaths(distance, previous);
     }
-    /** Выбирает непосещённую станцию с минимальным известным расстоянием. */
+
+    /**
+     * Выбирает непосещённую станцию с минимальным известным расстоянием.
+     */
     private int closestUnvisited(int[] distance, boolean[] visited) {
         return IntStream.range(0, distance.length)
                 .filter(i -> !visited[i] && distance[i] != INFINITY)
@@ -82,7 +86,10 @@ public final class DijkstraPathFinder {
                 .min(Comparator.comparingInt(i -> distance[i]))
                 .orElse(NONE);
     }
-    /** Пробует улучшить расстояния до соседей текущей станции. */
+
+    /**
+     * Пробует улучшить расстояния до соседей текущей станции.
+     */
     private void relaxNeighbours(int[][] matrix, int current, int[] distance,
                                  int[] previous, boolean[] visited) {
         for (int next = 0; next < matrix.length; next++) {
@@ -97,7 +104,10 @@ public final class DijkstraPathFinder {
             }
         }
     }
-    /** Восстанавливает цепочку станций от начальной до конечной по массиву предыдущих. */
+
+    /**
+     * Восстанавливает цепочку станций от начальной до конечной по массиву предыдущих.
+     */
     private List<Station> restorePath(MetroGraph graph, int[] previous, int target) {
         List<Station> path = new ArrayList<>();
         for (int at = target; at != NONE; at = previous[at]) {
@@ -105,5 +115,11 @@ public final class DijkstraPathFinder {
         }
         Collections.reverse(path);
         return path;
+    }
+
+    /**
+     * Результат работы алгоритма: расстояния до всех станций и предыдущие станции пути.
+     */
+    private record ShortestPaths(int[] distance, int[] previous) {
     }
 }

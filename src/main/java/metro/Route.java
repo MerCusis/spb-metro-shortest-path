@@ -6,12 +6,14 @@ import java.util.stream.IntStream;
 
 /**
  * Маршрут между станциями
+ *
  * @param stations     станции маршрута от начальной до конечной
  * @param totalSeconds общее время в пути в секундах
  */
 public record Route(List<Station> stations, int totalSeconds) {
     /**
      * Проверяет данные и делает список станций неизмен
+     *
      * @throws IllegalArgumentException если список пуст или время отрицательное
      */
     public Route {
@@ -23,8 +25,10 @@ public record Route(List<Station> stations, int totalSeconds) {
         }
         stations = List.copyOf(stations);
     }
+
     /**
      * Считает количество пересадок, то есть смен линии вдоль маршрута.
+     *
      * @return число пересадок
      */
     public int transferCount() {
@@ -32,8 +36,10 @@ public record Route(List<Station> stations, int totalSeconds) {
                 .filter(this::isLineChange)
                 .count();
     }
+
     /**
      * Формирует описание маршрута для вывода пользователю
+     *
      * @return цепочка станций, время и число пересадок
      */
     public String describe() {
@@ -44,6 +50,7 @@ public record Route(List<Station> stations, int totalSeconds) {
                 + "Время: " + totalSeconds / 60 + " мин " + totalSeconds % 60 + " с, "
                 + "пересадок: " + transferCount();
     }
+
     private boolean isLineChange(int index) {
         return !stations.get(index).line().equals(stations.get(index - 1).line());
     }

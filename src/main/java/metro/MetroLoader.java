@@ -2,12 +2,14 @@ package metro;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+
 /**
  * Строит граф метро из csv файлов со станциями и пересадками
  */
@@ -23,6 +25,7 @@ public final class MetroLoader {
 
     /**
      * Загружает граф метро из файлов, встроенных в приложение
+     *
      * @return граф метро
      * @throws MetroDataException если файлов нет или содержат ошибки
      */
@@ -34,8 +37,10 @@ public final class MetroLoader {
             throw new MetroDataException("Не удалось закрыть файлы данных метро", e);
         }
     }
+
     /**
      * Строит граф метро из источников данных
+     *
      * @param stationsReader  данные станций (формат: название;линия;секунды до предыдущей)
      * @param transfersReader данные пересадок (формат: станция;станция;секунды)
      * @return граф метро
@@ -48,7 +53,10 @@ public final class MetroLoader {
             throw new MetroDataException("Некорректные данные метро: " + e.getMessage(), e);
         }
     }
-    /** Создаёт граф и наполняет его станциями пересадками. */
+
+    /**
+     * Создаёт граф и наполняет его станциями пересадками.
+     */
     private MetroGraph buildGraph(Reader stationsReader, Reader transfersReader) {
         MetroGraph graph = new MetroGraph();
         addStations(graph, CsvParser.parse(stationsReader, COLUMNS, STATIONS_FILE));
@@ -56,7 +64,10 @@ public final class MetroLoader {
         log.info("Загружено станций: {}, рёбер: {}", graph.size(), graph.edgeCount());
         return graph;
     }
-    /** Открывает файл из ресурсов приложения. */
+
+    /**
+     * Открывает файл из ресурсов приложения.
+     */
     private Reader openResource(String path) {
         InputStream stream = MetroLoader.class.getResourceAsStream(path);
         if (stream == null) {
@@ -64,7 +75,10 @@ public final class MetroLoader {
         }
         return new InputStreamReader(stream, StandardCharsets.UTF_8);
     }
-    /** Добавляет станции и соединяет соседние станции одной линии. */
+
+    /**
+     * Добавляет станции и соединяет соседние станции одной линии.
+     */
     private void addStations(MetroGraph graph, List<String[]> rows) {
         Station previous = null;
         for (String[] row : rows) {
@@ -76,14 +90,20 @@ public final class MetroLoader {
             previous = current;
         }
     }
-    /** Добавляет одну станцию, запрещая повторы названий. */
+
+    /**
+     * Добавляет одну станцию, запрещая повторы названий.
+     */
     private Station addStation(MetroGraph graph, String[] row) {
         if (graph.findByName(row[0]).isPresent()) {
             throw new MetroDataException("Станция указана повторно: " + row[0]);
         }
         return graph.addStation(row[0], row[1]);
     }
-    /** Соединяет станцию с предыдущей, проверяя, что они на одной линии. */
+
+    /**
+     * Соединяет станцию с предыдущей, проверяя, что они на одной линии.
+     */
     private void linkOnSameLine(MetroGraph graph, Station previous, Station current, int seconds) {
         if (previous == null || !previous.line().equals(current.line())) {
             throw new MetroDataException("У станции «" + current.name()
@@ -91,22 +111,34 @@ public final class MetroLoader {
         }
         graph.addEdge(previous, current, seconds);
     }
-    /** Добавляет все пересадки. */
+
+    /**
+     * Добавляет все пересадки.
+     */
     private void addTransfers(MetroGraph graph, List<String[]> rows) {
         rows.forEach(row -> addTransfer(graph, row));
     }
-    /** Добавляет одну пересадку между двумя станциями. */
+
+    /**
+     * Добавляет одну пересадку между двумя станциями.
+     */
     private void addTransfer(MetroGraph graph, String[] row) {
         Station from = findStation(graph, row[0]);
         Station to = findStation(graph, row[1]);
         graph.addEdge(from, to, parseSeconds(row[2]));
     }
-    /** Ищет станцию по названию, сообщает об ошибке в данных. */
+
+    /**
+     * Ищет станцию по названию, сообщает об ошибке в данных.
+     */
     private Station findStation(MetroGraph graph, String name) {
         return graph.findByName(name).orElseThrow(
                 () -> new MetroDataException("В файле пересадок неизвестная станция: " + name));
     }
-    /** Преобразует текст в неотрицательное число секунд. */
+
+    /**
+     * Преобразует текст в неотрицательное число секунд.
+     */
     private int parseSeconds(String value) {
         try {
             int seconds = Integer.parseInt(value);

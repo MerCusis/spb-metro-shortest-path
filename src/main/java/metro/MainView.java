@@ -11,7 +11,9 @@ import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/**Главное окно*/
+/**
+ * Главное окно
+ */
 final class MainView extends VBox {
 
     private static final Logger log = LogManager.getLogger(MainView.class);
@@ -24,7 +26,10 @@ final class MainView extends VBox {
     private final StationPicker toPicker;
     private final TextArea resultArea = new TextArea();
     private final Label statusLabel = new Label();
-    /** Создаёт окно и наполняет его элементами управления.
+
+    /**
+     * Создаёт окно и наполняет его элементами управления.
+     *
      * @param service сервис поиска маршрута
      */
     MainView(RouteSearchService service) {
@@ -40,37 +45,50 @@ final class MainView extends VBox {
                 resultArea,
                 statusLabel);
     }
-    /** Строит строку с выбором станций и кнопками*/
+
+    /**
+     * Строит строку с выбором станций и кнопками
+     */
     private HBox buildSelectionPanel() {
         HBox panel = new HBox(8, fromPicker, buildSwapButton(), toPicker, buildFindButton());
         panel.setAlignment(Pos.BOTTOM_LEFT);
         return panel;
     }
+
     private Button buildSwapButton() {
         Button button = new Button("⇄");
         button.setOnAction(event -> swapStations());
         return button;
     }
+
     private Button buildFindButton() {
         Button button = new Button("Найти маршрут");
         button.setDefaultButton(true);
         button.setOnAction(event -> findRoute());
         return button;
     }
-    /** Настраивает поле результата  */
+
+    /**
+     * Настраивает поле результата
+     */
     private void configureResultArea() {
         resultArea.setEditable(false);
         resultArea.setWrapText(true);
         VBox.setVgrow(resultArea, Priority.ALWAYS);
     }
 
-    /** Меняет местами станции отправления и назначения*/
+    /**
+     * Меняет местами станции отправления и назначения
+     */
     private void swapStations() {
         Station from = fromPicker.getSelected();
         fromPicker.select(toPicker.getSelected());
         toPicker.select(from);
     }
-    /** Ищет маршрут по выбранным станциям */
+
+    /**
+     * Ищет маршрут по выбранным станциям
+     */
     private void findRoute() {
         try {
             Route route = service.search(fromPicker.getSelected(), toPicker.getSelected());
@@ -82,11 +100,13 @@ final class MainView extends VBox {
             showError("Непредвиденная ошибка, подробности в логе");
         }
     }
+
     private void showResult(Route route) {
         resultArea.setText(route.describe());
         statusLabel.setStyle(OK_STYLE);
         statusLabel.setText("Маршрут найден");
     }
+
     private void showError(String message) {
         resultArea.clear();
         statusLabel.setStyle(ERROR_STYLE);

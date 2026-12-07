@@ -17,8 +17,10 @@ public class MetroApp extends Application {
     private static final String TITLE = "Метро Санкт-Петербурга: кратчайший путь";
     private static final int WIDTH = 760;
     private static final int HEIGHT = 480;
+
     /**
      * Создаёт окно приложения
+     *
      * @param stage главная сцена JavaFX
      */
     @Override
@@ -35,7 +37,10 @@ public class MetroApp extends Application {
             showFatalError(e.getMessage());
         }
     }
-    /** Показывает окно с ошибкой и закрывает приложение */
+
+    /**
+     * Показывает окно с ошибкой и закрывает приложение
+     */
     private void showFatalError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR, message);
         alert.setHeaderText("Не удалось загрузить данные метро");
