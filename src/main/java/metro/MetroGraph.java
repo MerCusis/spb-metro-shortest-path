@@ -157,13 +157,13 @@ public class MetroGraph {
                 .map(this::rowToString)
                 .collect(Collectors.joining(System.lineSeparator()));
     }
-
+    /** Форматирует одну строку матрицы в столбцы фиксированной ширины. */
     private String rowToString(int[] row) {
         return Arrays.stream(row)
                 .mapToObj(w -> String.format("%5d", w))
                 .collect(Collectors.joining());
     }
-
+    /** Увеличивает матрицу на одну станцию, сохраняя прежние значения. */
     private void growMatrix() {
         int n = stations.size();
         int[][] bigger = new int[n][n];
@@ -172,7 +172,7 @@ public class MetroGraph {
         }
         matrix = bigger;
     }
-
+    /** Проверяет, что строка не пустая, иначе бросает исключение. */
     private void requireNotBlank(String value, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " не должно быть пустым");
@@ -191,7 +191,7 @@ public class MetroGraph {
                 && station.id() < stations.size()
                 && stations.get(station.id()).equals(station);
     }
-
+    /** Проверяет, что станция принадлежит графу, иначе бросает исключение. */
     private void requireOwnStation(Station station) {
         if (!contains(station)) {
             throw new IllegalArgumentException("Станция не принадлежит графу: " + station);

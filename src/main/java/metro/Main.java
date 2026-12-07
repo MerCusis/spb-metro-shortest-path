@@ -1,3 +1,5 @@
+/** Запрещает создание экземпляров: класс содержит только статические методы. */
+
 package metro;
 
 import javafx.application.Application;

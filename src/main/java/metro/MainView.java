@@ -54,13 +54,13 @@ final class MainView extends VBox {
         panel.setAlignment(Pos.BOTTOM_LEFT);
         return panel;
     }
-
+    /** Создаёт кнопку обмена станций отправления и назначения */
     private Button buildSwapButton() {
         Button button = new Button("⇄");
         button.setOnAction(event -> swapStations());
         return button;
     }
-
+    /** Создаёт кнопку запуска поиска маршрута */
     private Button buildFindButton() {
         Button button = new Button("Найти маршрут");
         button.setDefaultButton(true);
@@ -100,13 +100,13 @@ final class MainView extends VBox {
             showError("Непредвиденная ошибка, подробности в логе");
         }
     }
-
+    /** Показывает найденный маршрут и сообщение об успехе */
     private void showResult(Route route) {
         resultArea.setText(route.describe());
         statusLabel.setStyle(OK_STYLE);
         statusLabel.setText("Маршрут найден");
     }
-
+    /** Показывает сообщение об ошибке и очищает результат */
     private void showError(String message) {
         resultArea.clear();
         statusLabel.setStyle(ERROR_STYLE);
