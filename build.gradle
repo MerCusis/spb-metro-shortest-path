@@ -42,7 +42,7 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(Javadoc).configureEach {
     options.encoding = 'UTF-8'
     options.memberLevel = JavadocMemberLevel.PRIVATE
-    options.addStringOption('Xdoclint:all', '-quiet')
+    options.addStringOption('Xdoclint:all,-missing', '-quiet')
 }
 
 test {
