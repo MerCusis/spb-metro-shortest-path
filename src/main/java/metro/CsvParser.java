@@ -40,7 +40,14 @@ final class CsvParser {
                 .collect(Collectors.toList());
     }
 
-    /** Читает все строки файла. */
+    /**
+     * Читает все строки файла.
+     *
+     * @param reader источник данных
+     * @param source имя файла для сообщений об ошибках
+     * @return список строк файла
+     * @throws MetroDataException если файл не удалось прочитать
+     */
     private static List<String> readLines(Reader reader, String source) {
         try (BufferedReader buffered = new BufferedReader(reader)) {
             return buffered.lines().collect(Collectors.toList());
@@ -49,13 +56,27 @@ final class CsvParser {
         }
     }
 
-    /** Проверяет, что строка содержит данные, а не пустая и не комментарий. */
+    /**
+     * Проверяет, что строка содержит данные, а не пустая и не комментарий.
+     *
+     * @param line строка файла
+     * @return {@code true}, если строку нужно разобрать
+     */
     private static boolean isDataLine(String line) {
         String trimmed = line.trim();
         return !trimmed.isEmpty() && !trimmed.startsWith(COMMENT_PREFIX);
     }
 
-    /** Разбивает строку на значения и проверяет их количество. */
+    /**
+     * Разбивает строку на значения и проверяет их количество.
+     *
+     * @param line            строка файла
+     * @param expectedColumns ожидаемое количество столбцов
+     * @param source          имя файла для сообщений об ошибках
+     * @param lineNumber      номер строки в файле
+     * @return значения строки без пробелов по краям
+     * @throws MetroDataException если число столбцов не совпало с ожидаемым
+     */
     private static String[] splitLine(String line, int expectedColumns, String source, int lineNumber) {
         String[] values = Arrays.stream(line.split(SEPARATOR, -1))
                 .map(String::trim)
