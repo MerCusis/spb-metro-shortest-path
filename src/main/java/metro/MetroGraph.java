@@ -3,18 +3,20 @@ package metro;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
  * Неориентированный взвешенный граф метрополитена.
- * Граф хранится в виде матрицы смежности, вес ребра - время в пути в секундах.
+ * Граф хранится в виде матрицы смежности, вес ребра — время в пути в секундах.
  */
 public class MetroGraph {
 
-    /**
-     * Значение в матрице, означающее отсутствие прямого перегона.
-     */
+    /** Значение в матрице, означающее отсутствие прямого перегона. */
     public static final int NO_EDGE = 0;
 
     private static final Logger log = LogManager.getLogger(MetroGraph.class);
@@ -25,8 +27,8 @@ public class MetroGraph {
     /**
      * Добавляет станцию в граф и расширяет матрицу смежности.
      *
-     * @param name название станции
-     * @param line название линии
+     * @param name название станции (не пустое)
+     * @param line название линии (не пустое)
      * @return созданная станция
      * @throws IllegalArgumentException если название или линия пустые
      */
@@ -82,6 +84,7 @@ public class MetroGraph {
      *
      * @param a первая станция
      * @param b вторая станция
+     * @return {@code true}, если станции соединены напрямую
      */
     public boolean hasEdge(Station a, Station b) {
         return getWeight(a, b) != NO_EDGE;
@@ -103,6 +106,7 @@ public class MetroGraph {
      * Возвращает все станции указанной линии.
      *
      * @param line название линии
+     * @return список станций линии (может быть пустым)
      */
     public List<Station> getStationsByLine(String line) {
         return stations.stream()
@@ -112,6 +116,8 @@ public class MetroGraph {
 
     /**
      * Возвращает количество станций в графе.
+     *
+     * @return число станций
      */
     public int size() {
         return stations.size();
@@ -133,6 +139,8 @@ public class MetroGraph {
 
     /**
      * Возвращает список всех станций, доступный только для чтения.
+     *
+     * @return неизменяемый список станций
      */
     public List<Station> getStations() {
         return Collections.unmodifiableList(stations);
@@ -140,6 +148,8 @@ public class MetroGraph {
 
     /**
      * Возвращает копию матрицы смежности.
+     *
+     * @return копия матрицы, изменение которой не влияет на граф
      */
     public int[][] getMatrix() {
         return Arrays.stream(matrix)
@@ -159,36 +169,6 @@ public class MetroGraph {
     }
 
     /**
-     * Форматирует одну строку матрицы в столбцы фиксированной ширины.
-     */
-    private String rowToString(int[] row) {
-        return Arrays.stream(row)
-                .mapToObj(w -> String.format("%5d", w))
-                .collect(Collectors.joining());
-    }
-
-    /**
-     * Увеличивает матрицу на одну станцию, сохраняя прежние значения.
-     */
-    private void growMatrix() {
-        int n = stations.size();
-        int[][] bigger = new int[n][n];
-        for (int i = 0; i < n - 1; i++) {
-            System.arraycopy(matrix[i], 0, bigger[i], 0, n - 1);
-        }
-        matrix = bigger;
-    }
-
-    /**
-     * Проверяет, что строка не пустая, иначе бросает исключение.
-     */
-    private void requireNotBlank(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " не должно быть пустым");
-        }
-    }
-
-    /**
      * Проверяет, что станция принадлежит этому графу.
      *
      * @param station проверяемая станция (может быть {@code null})
@@ -201,9 +181,31 @@ public class MetroGraph {
                 && stations.get(station.id()).equals(station);
     }
 
-    /**
-     * Проверяет, что станция принадлежит графу, иначе бросает исключение.
-     */
+    /** Форматирует одну строку матрицы в столбцы фиксированной ширины. */
+    private String rowToString(int[] row) {
+        return Arrays.stream(row)
+                .mapToObj(w -> String.format("%5d", w))
+                .collect(Collectors.joining());
+    }
+
+    /** Увеличивает матрицу на одну станцию, сохраняя прежние значения. */
+    private void growMatrix() {
+        int n = stations.size();
+        int[][] bigger = new int[n][n];
+        for (int i = 0; i < n - 1; i++) {
+            System.arraycopy(matrix[i], 0, bigger[i], 0, n - 1);
+        }
+        matrix = bigger;
+    }
+
+    /** Проверяет, что строка не пустая, иначе бросает исключение. */
+    private void requireNotBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " не должно быть пустым");
+        }
+    }
+
+    /** Проверяет, что станция принадлежит графу, иначе бросает исключение. */
     private void requireOwnStation(Station station) {
         if (!contains(station)) {
             throw new IllegalArgumentException("Станция не принадлежит графу: " + station);
