@@ -26,7 +26,6 @@
 ```
 src/main/java/metro/      исходный код
 src/main/resources/       конфигурация логирования
-src/test/java/metro/      unit-тесты
 logs/                     лог-файлы (создаются при запуске)
 ```
 
@@ -36,11 +35,6 @@ logs/                     лог-файлы (создаются при запу�
 ./gradlew shadowJar
 java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar
 java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar --console "Девяткино" "Купчино"
-```
-## Тесты
-
-```
-./gradlew test
 ```
 
 ## Документация
@@ -58,7 +52,7 @@ java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar --console "Девят
 //Время в пути приблизительное
 
 ## Статус
-исполняемый jar, консольный режим с аргументами
+Готов к использоваю
 
 ## Автор
 
