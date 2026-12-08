@@ -32,7 +32,7 @@ logs/                     лог-файлы (создаются при запу�
 ## Сборка и запуск jar
 
 ```
-./gradlew shadowJar
+./gradlew fatJar
 java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar
 java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar --console "Девяткино" "Купчино"
 ```
