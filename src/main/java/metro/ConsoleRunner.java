@@ -11,13 +11,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Консольный режим приложения:
+ * Консольный режим приложения: печатает статистику метро и кратчайший маршрут
+ * между станциями, названия которых переданы аргументами.
  */
 final class ConsoleRunner {
 
-    /**
-     * Флаг командной строки
-     */
+    /** Флаг командной строки, включающий консольный режим. */
     static final String FLAG = "--console";
 
     private static final Logger log = LogManager.getLogger(ConsoleRunner.class);
@@ -29,7 +28,7 @@ final class ConsoleRunner {
     private final PrintStream out;
 
     /**
-     * Создаёт консольный режим с указанным потоком вывода
+     * Создаёт консольный режим с указанным потоком вывода.
      *
      * @param out поток, в который печатается результат
      */
@@ -38,7 +37,25 @@ final class ConsoleRunner {
     }
 
     /**
-     * Берёт названия станций из аргументов после флага или возвращает демонстрационные
+     * Загружает метро, печатает статистику и маршрут. Ошибки данных и неверные
+     * аргументы выводятся сообщением, программа не падает.
+     *
+     * @param args аргументы командной строки: флаг и, при желании, две станции
+     */
+    void run(String[] args) {
+        try {
+            MetroGraph graph = new MetroLoader().loadDefault();
+            printSummary(graph);
+            String[] names = routeNames(args);
+            printRoute(graph, names[0], names[1]);
+        } catch (MetroDataException | IllegalArgumentException e) {
+            log.error("Ошибка работы приложения: {}", e.getMessage());
+            out.println("Ошибка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Берёт названия станций из аргументов после флага или возвращает демонстрационные.
      *
      * @param args аргументы командной строки
      * @return массив из двух названий: отправление и назначение
@@ -58,44 +75,21 @@ final class ConsoleRunner {
         return new String[]{rest.get(0), rest.get(1)};
     }
 
-    /**
-     * Загружает метро, печатает статистику и маршрут.
-     *
-     * @param args аргументы командной строки: флаг и при желании две станции
-     */
-    void run(String[] args) {
-        try {
-            MetroGraph graph = new MetroLoader().loadDefault();
-            printSummary(graph);
-            String[] names = routeNames(args);
-            printRoute(graph, names[0], names[1]);
-        } catch (MetroDataException | IllegalArgumentException e) {
-            log.error("Ошибка работы приложения: {}", e.getMessage());
-            out.println("Ошибка: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Печатает общую статистику графа
-     */
+    /** Печатает общую статистику графа. */
     private void printSummary(MetroGraph graph) {
         out.println("Станций: " + graph.size());
         out.println("Перегонов и пересадок: " + graph.edgeCount());
         countByLine(graph).forEach((line, count) -> out.println("  " + line + ": " + count));
     }
 
-    /**
-     * Считает станции на каждой линии
-     */
+    /** Считает станции на каждой линии, сохраняя порядок линий. */
     private Map<String, Long> countByLine(MetroGraph graph) {
         return graph.getStations().stream()
                 .collect(Collectors.groupingBy(
                         Station::line, LinkedHashMap::new, Collectors.counting()));
     }
 
-    /**
-     * Находит и печатает маршрут между станциями с указанными названиями
-     */
+    /** Находит и печатает маршрут между станциями с указанными названиями. */
     private void printRoute(MetroGraph graph, String fromName, String toName) {
         Station from = findStation(graph, fromName);
         Station to = findStation(graph, toName);
@@ -104,9 +98,7 @@ final class ConsoleRunner {
         out.println(route.describe());
     }
 
-    /**
-     * Ищет станцию по названию
-     */
+    /** Ищет станцию по названию или сообщает, что такой станции нет. */
     private Station findStation(MetroGraph graph, String name) {
         return graph.findByName(name).orElseThrow(
                 () -> new MetroDataException("Станция не найдена: " + name));
