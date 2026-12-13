@@ -56,7 +56,7 @@ java -jar build/libs/spb-metro-shortest-path-0.1.0-all.jar --console "Девят
 ## Документация
 
 ```
-./gradlew javadoc
+Документация JavaDoc: https://mercusis.github.io/spb-metro-shortest-path/javadoc/index.html
 ```
 ## Формат данных
 
