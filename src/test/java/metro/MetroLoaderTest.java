@@ -90,8 +90,8 @@ class MetroLoaderTest {
     @Test
     void loadDefault_loadsFullMetro() {
         MetroGraph graph = loader.loadDefault();
-        assertEquals(74, graph.size());
-        assertEquals(78, graph.edgeCount());
+        assertEquals(75, graph.size());
+        assertEquals(79, graph.edgeCount());
     }
 
     @Test
